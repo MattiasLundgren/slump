@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slump</title>
+<style>
+  :root { --bg:#0d0b10; --card:#17131c; --line:#2c2433; --text:#e8e2ee; --dim:#8a7f96; --accent:#b0304a; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:radial-gradient(ellipse at top, #1d1424, var(--bg) 70%);
+         color:var(--text); font-family:Georgia, "Times New Roman", serif; display:flex; justify-content:center; padding:32px 16px; }
+  main { width:100%; max-width:520px; }
+  h1 { font-weight:normal; letter-spacing:.15em; text-transform:uppercase; text-align:center; margin:0 0 24px; font-size:1.6rem; }
+  .row { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:14px;
+         background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:10px; }
+  .label { font-size:1rem; }
+  .range { color:var(--dim); font-size:.85rem; font-family:ui-monospace, Consolas, monospace; }
+  .value { font-family:ui-monospace, Consolas, monospace; font-size:1.8rem; min-width:3.2ch; text-align:right; transition:opacity .15s; }
+  .value.flash { opacity:.2; }
+  button { background:transparent; color:var(--text); border:1px solid var(--line); border-radius:6px;
+           padding:8px 12px; cursor:pointer; font:inherit; }
+  button:hover { border-color:var(--accent); color:#fff; }
+  #all { display:block; width:100%; margin-top:16px; padding:14px; font-size:1.05rem; letter-spacing:.1em;
+         background:var(--accent); border-color:var(--accent); }
+  #all:hover { filter:brightness(1.15); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Slump</h1>
+  <div id="rows"></div>
+  <button id="all">Slå alla</button>
+</main>
+<script>
+  // Ändra namn och intervall här
+  const values = [
+    { name: "Värde 1", min: 1,   max: 14 },
+    { name: "Värde 2", min: -70, max: 15 },
+    { name: "Värde 3", min: 1,   max: 12 },
+    { name: "Värde 4", min: 1,   max: 12 },
+    { name: "Värde 5", min: 1,   max: 10 },
+  ];
+
+  // Jämnt fördelat heltal i [min, max] med kryptografisk slump (utan modulo-bias)
+  function randInt(min, max) {
+    const span = max - min + 1;
+    const limit = Math.floor(0x100000000 / span) * span;
+    const buf = new Uint32Array(1);
+    do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+    return min + (buf[0] % span);
+  }
+
+  const rows = document.getElementById("rows");
+  const outputs = values.map((v) => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `<div><div class="label">${v.name}</div><div class="range">${v.min} till ${v.max}</div></div>
+                     <div class="value">–</div><button>Slå</button>`;
+    const out = row.querySelector(".value");
+    row.querySelector("button").onclick = () => roll(v, out);
+    rows.appendChild(row);
+    return out;
+  });
+
+  function roll(v, out) {
+    out.classList.add("flash");
+    setTimeout(() => { out.textContent = randInt(v.min, v.max); out.classList.remove("flash"); }, 120);
+  }
+
+  document.getElementById("all").onclick = () => values.forEach((v, i) => roll(v, outputs[i]));
+</script>
+</body>
+</html>
